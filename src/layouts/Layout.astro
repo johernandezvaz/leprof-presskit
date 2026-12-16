@@ -1,10 +1,35 @@
 ---
 import { translations } from '../lib/i18n';
+import { EMAIL, HERO_PHOTO, SEO } from '../lib/site';
+import { profiles, socials } from '../data/links';
 const en = translations.en;
+
+const canonical = new URL('/', Astro.site ?? SEO.url).href;
+const ogImage = new URL(SEO.image.path, canonical).href;
+
+// Datos estructurados: Person + MusicGroup (solista). Person aporta jobTitle;
+// MusicGroup aporta genre, que Person no tiene en schema.org.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': ['Person', 'MusicGroup'],
+  name: 'Le Prof',
+  url: canonical,
+  image: HERO_PHOTO,
+  jobTitle: SEO.jobTitle,
+  genre: SEO.genres,
+  email: `mailto:${EMAIL}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: SEO.address.locality,
+    addressRegion: SEO.address.region,
+    addressCountry: SEO.address.country,
+  },
+  sameAs: [...profiles, ...socials].map((p) => p.href),
+};
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang={SEO.lang} class="scroll-smooth">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,10 +38,36 @@ const en = translations.en;
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
 		<link rel="manifest" href="/favicon/site.webmanifest" />
-		<meta name="theme-color" content="#0e0e11" />
+		<meta name="theme-color" content={SEO.themeColor} />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="description" content="Le Prof is a DJ and music producer based in Chihuahua, Mexico." />
-		<title>Le Prof - DJ & Music Producer</title>
+		<title>{SEO.title}</title>
+		<meta name="description" content={SEO.description} />
+		<link rel="canonical" href={canonical} />
+
+		<!-- Open Graph -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={SEO.siteName} />
+		<meta property="og:title" content={SEO.title} />
+		<meta property="og:description" content={SEO.description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:locale" content={SEO.locale} />
+		<meta property="og:locale:alternate" content={SEO.localeAlternate} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:secure_url" content={ogImage} />
+		<meta property="og:image:width" content={String(SEO.image.width)} />
+		<meta property="og:image:height" content={String(SEO.image.height)} />
+		<meta property="og:image:type" content={SEO.image.type} />
+		<meta property="og:image:alt" content={SEO.image.alt} />
+
+		<!-- Twitter / X -->
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:site" content={SEO.twitterHandle} />
+		<meta name="twitter:title" content={SEO.title} />
+		<meta name="twitter:description" content={SEO.description} />
+		<meta name="twitter:image" content={ogImage} />
+		<meta name="twitter:image:alt" content={SEO.image.alt} />
+
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..700&display=swap" rel="stylesheet" />

@@ -1,0 +1,34 @@
+<!doctype html>
+<!--
+  Plantilla de la imagen de preview (public/og.jpg, 1200×630). La captura scripts/og/build-og.mjs.
+  Solo tokens de DESIGN.md: dark #0e0e11, off-white #e8e8e8, off-white-soft #a7a7a7, accent #C6A75E,
+  Figtree 500/400/700, radio 32 en la foto y píldora rounded-full. Márgenes de 80px.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..700&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #0e0e11; }
+  body { font-family: 'Figtree', Helvetica, Arial, sans-serif; display: grid; grid-template-columns: 1fr 480px; gap: 48px; padding: 80px; align-items: center; }
+  .wordmark { font-size: 104px; font-weight: 500; line-height: 1.16; letter-spacing: 0; color: #e8e8e8; white-space: nowrap; }
+  .role { margin-top: 16px; font-size: 32px; font-weight: 400; line-height: 1.25; color: #a7a7a7; }
+  .genres { margin-top: 8px; font-size: 24px; font-weight: 400; line-height: 1.33; color: #a7a7a7; }
+  .pill { margin-top: 40px; display: inline-flex; align-items: center; height: 56px; padding: 0 32px; border-radius: 9999px; background: #C6A75E; color: #0e0e11; font-size: 20px; font-weight: 700; }
+  .photo { width: 480px; height: 470px; border-radius: 32px; overflow: hidden; background: #1b1b21; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 18% center; display: block; }
+</style>
+</head>
+<body>
+  <div>
+    <p class="wordmark">Le Prof</p>
+    <p class="role">DJ &amp; Music Producer</p>
+    <p class="genres">House · Tech House · Latin House</p>
+    <span class="pill">Booking</span>
+  </div>
+  <div class="photo">
+    <img src="https://res.cloudinary.com/dflhguvio/image/upload/f_auto,q_auto,w_1600/v1797455600/WhatsApp_Image_2026-12-16_at_12.44.27_PM_ug173r.jpg" alt="" />
+  </div>
+</body>
+</html>
