@@ -20,7 +20,12 @@ export const venues: Venue[] = [
       { date: "2026-04", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1783534535/electro_jugueton_flyer_ibgqnw.jpg" },
       { date: "2026-05", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1783534536/agora_beats_flyer_2_emrwc6.jpg" },
       { date: "2026-07", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1783534535/electro_room_flyer_bxsbrz.jpg" },
-      { date: "2026-07", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1770924645/WhatsApp_Image_2026-02-12_at_1.29.51_PM_bdx4tk.jpg" }
+      { date: "2026-07", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1770924645/WhatsApp_Image_2026-02-12_at_1.29.51_PM_bdx4tk.jpg" },
+      { date: "2026-08", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1797456462/WhatsApp_Image_2026-12-16_at_3.26.52_PM_5_imp0vd.jpg" }, // 1 ago 2026
+      { date: "2026-08", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1797456462/WhatsApp_Image_2026-12-16_at_3.26.52_PM_2_ilyebz.jpg" }, // 16 ago 2026
+      { date: "2026-08", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1797456462/WhatsApp_Image_2026-12-16_at_3.26.52_PM_4_epjjgg.jpg" }, // 23 ago 2026
+      { date: "2026-09", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1797456462/WhatsApp_Image_2026-12-16_at_3.26.52_PM_grp2on.jpg" }, // 27 sept 2026
+      { date: "2026-11", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1797456462/WhatsApp_Image_2026-12-16_at_3.26.52_PM_1_inl0dq.jpg" } // 1 nov 2026
     ] },
   { venue: "Epicentro Foro", city: "Chihuahua", country: "Mexico",
     appearances: [{ date: "2026-07", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1783534534/epicentro_foro_flyer_vorook.jpg" }] },

@@ -14,20 +14,18 @@ export interface Work {
 
 export const works: Work[] = [
   {
-    title: "See The Light",
-    artist: "Sunday on Fire & Le Prof",
+    title: "NochesDeBerlin 340 / LeProf [ Chihuahua ]",
     year: "2026",
-    type: "Release",
-    label: "Spotify",
-    link: "https://open.spotify.com/intl-es/track/3zWLhiEnUb6TADott9lZI5?si=af087c7e70494a6d",
+    type: "Mix",
+    label: "YouTube",
+    link: "https://www.youtube.com/watch?v=TSfyK4KR6ak",
   },
   {
-    title: "Ven Acercate",
-    artist: "TOAN GASVEN & Le Prof",
+    title: "MONDAY'S SESSION - 053 LE PROF",
     year: "2026",
-    type: "Release",
-    label: "Spotify",
-    link: "https://open.spotify.com/intl-es/track/0vYX4BfyCRbx2vDGw28anA?si=d6d2958094504bc3",
+    type: "Mix",
+    label: "Mixcloud",
+    link: "https://www.mixcloud.com/THEXOXKLUV/mondays-session-053-le-prof/",
   },
   {
     title: "Gozate (Radio Edit)",
