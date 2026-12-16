@@ -1,9 +1,10 @@
 ---
-/** Contact (§7.11): sección 06. Panel estadio con marca de agua "BOOKING". */
-import SectionHeader from './ui/SectionHeader.astro';
+/** Contact (§6.15, patrón card-promo-strip): panel con email, Booking "Enviar consulta", Ghost "Copiar email" y redes. */
+import Section from './ui/Section.astro';
 import Button from './ui/Button.astro';
-import Watermark from './ui/Watermark.astro';
 import Icon from './ui/icons/Icon.astro';
+import IconButton from './ui/IconButton.astro';
+import { socials } from '../data/links';
 import { t, getTranslations } from '../lib/i18n';
 import { EMAIL } from '../lib/site';
 
@@ -11,36 +12,58 @@ const en = getTranslations('en');
 const inquiryHref = `mailto:${EMAIL}?subject=${encodeURIComponent(en.contact.emailSubject)}&body=${encodeURIComponent(en.contact.emailBody)}`;
 ---
 
-<section id="contact" class="relative scroll-mt-24 px-6 py-24 md:px-10 md:py-32 lg:px-16 lg:py-40">
-  <div class="mx-auto max-w-6xl">
-    <div class="relative isolate overflow-hidden rounded-[40px] border border-line bg-dark-lifted px-6 py-16 md:px-16 md:py-24">
-      <Watermark textKey="contact.watermark" class="bottom-0 translate-y-1/4" />
-
-      <SectionHeader index={6} eyebrowKey="contact.eyebrow" titleKey="contact.title" />
-
-      <div data-reveal>
-        <a
-          href={`mailto:${EMAIL}`}
-          class="inline break-all bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat font-sans text-display-m font-light text-off-white transition-[background-size,color] duration-300 hover:bg-[length:100%_1px] hover:text-accent focus-visible:bg-[length:100%_1px]"
-        >
-          {EMAIL}
-        </a>
-
-        <div class="mt-12 flex flex-wrap gap-3">
-          <Button id="inquiry-link" href={inquiryHref} variant="primary">
-            <span data-key="contact.sendInquiry">{t('en', 'contact.sendInquiry')}</span>
-          </Button>
-          <Button id="copy-email" variant="secondary" data-email={EMAIL}>
-            <span data-copy-icon><Icon name="copy" size={18} /></span>
-            <span data-copied-icon class="hidden"><Icon name="check" size={18} /></span>
-            <span data-copy-label data-key="contact.copyEmail">{t('en', 'contact.copyEmail')}</span>
-          </Button>
-        </div>
-        <p class="sr-only" role="status" aria-live="polite" id="copy-status"></p>
-      </div>
+<Section id="contact" aria-labelledby="contact-title">
+  <div
+    class="grid items-end gap-8 rounded-[32px] border border-line bg-dark-lifted px-6 py-12 md:p-16 lg:grid-cols-12"
+    data-reveal
+  >
+    <div class="lg:col-span-7">
+      <h2 id="contact-title" class="text-balance text-display text-off-white" data-key="contact.title">
+        {t('en', 'contact.title')}
+      </h2>
+      <a
+        href={`mailto:${EMAIL}`}
+        class="mt-xl inline-flex min-h-11 max-w-full items-center break-all rounded text-heading-md text-off-white underline decoration-line-strong underline-offset-8 transition-colors duration-150 hover:decoration-off-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-off-white focus-visible:ring-offset-2 focus-visible:ring-offset-dark-lifted"
+      >
+        {EMAIL}
+      </a>
     </div>
+
+    <div class="flex flex-col items-start gap-md lg:col-span-5 lg:flex-row lg:items-center lg:justify-self-end">
+      <Button id="inquiry-link" href={inquiryHref} variant="booking">
+        <span data-key="contact.sendInquiry">{t('en', 'contact.sendInquiry')}</span>
+      </Button>
+      <Button id="copy-email" variant="ghost" data-email={EMAIL}>
+        <span data-copy-icon><Icon name="copy" size={18} /></span>
+        <span data-copied-icon class="hidden"><Icon name="check" size={18} /></span>
+        <span data-copy-label data-key="contact.copyEmail">{t('en', 'contact.copyEmail')}</span>
+      </Button>
+      <p class="sr-only" role="status" aria-live="polite" id="copy-status"></p>
+    </div>
+
+    {
+      socials.length > 0 && (
+        <ul
+          class="flex flex-wrap gap-md lg:col-span-12"
+          aria-label={t('en', 'contact.social')}
+          data-key-aria="contact.social"
+        >
+          {socials.map((social) => (
+            <li>
+              <IconButton
+                href={social.href}
+                icon={social.icon}
+                label={social.label}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            </li>
+          ))}
+        </ul>
+      )
+    }
   </div>
-</section>
+</Section>
 
 <script>
   import { getCurrentLanguage, getTranslations } from '../lib/i18n';

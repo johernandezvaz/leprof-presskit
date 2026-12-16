@@ -1,0 +1,100 @@
+---
+/**
+ * Superficie fotográfica (§5.1, §5.3, §8): radio 32, sin borde ni sombra, object-cover.
+ * La proporción la da `class` (p. ej. "aspect-[4/5] md:aspect-[16/9]").
+ * Con contenido en el slot se añade el velo inferior (único degradado del sistema)
+ * y el contenido se coloca abajo a la izquierda.
+ * zoom: scale-[1.02] en 300ms al hacer hover (galería). as="button" para abrir el lightbox.
+ *
+ * src: URL de Cloudinary (srcset 640/1024/1600/2400) o imagen local importada de src/assets
+ * (astro:assets genera el srcset con los anchos que no superen el original).
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { WIDTHS, cld, srcset as cldSrcset } from '../../lib/cloudinary';
+import { t } from '../../lib/i18n';
+
+type Props = Omit<HTMLAttributes<'div'>, 'as'> & {
+  src: string | ImageMetadata;
+  sizes: string;
+  /** Clave de i18n del alt (se traduce con data-key-alt). */
+  altKey?: string;
+  /** Alt literal; "" para fotos decorativas. */
+  alt?: string;
+  priority?: boolean;
+  zoom?: boolean;
+  as?: 'div' | 'figure' | 'button';
+  /** Clases extra de la <img> (p. ej. object-left para encuadre). */
+  imgClass?: string;
+  /** Clases del bloque de texto superpuesto. */
+  overlayClass?: string;
+};
+
+const {
+  src,
+  sizes,
+  altKey,
+  alt,
+  priority = false,
+  zoom = false,
+  as: Tag = 'div',
+  class: className,
+  imgClass,
+  overlayClass,
+  ...rest
+} = Astro.props;
+
+const altText = altKey ? t('en', altKey) : (alt ?? '');
+const hasOverlay = Astro.slots.has('default');
+
+let imgSrc: string;
+let imgSrcset: string;
+if (typeof src === 'string') {
+  imgSrc = cld(src, 1024);
+  imgSrcset = cldSrcset(src);
+} else {
+  const widths = WIDTHS.filter((w) => w <= src.width);
+  const variants = await Promise.all(widths.map((width) => getImage({ src, width, format: 'webp' })));
+  imgSrc = variants[variants.length - 1].src;
+  imgSrcset = variants.map((v, i) => `${v.src} ${widths[i]}w`).join(', ');
+}
+---
+
+<Tag
+  type={Tag === 'button' ? 'button' : undefined}
+  class:list={[
+    'group relative isolate block w-full overflow-hidden rounded-[32px] bg-dark-raised text-left',
+    Tag === 'button' &&
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-off-white focus-visible:ring-offset-2 focus-visible:ring-offset-dark',
+    className,
+  ]}
+  {...rest}
+>
+  <img
+    src={imgSrc}
+    srcset={imgSrcset}
+    sizes={sizes}
+    alt={altText}
+    data-key-alt={altKey}
+    class:list={[
+      'absolute inset-0 size-full object-cover',
+      zoom && 'transition-transform duration-300 ease-out-soft group-hover:scale-[1.02]',
+      imgClass,
+    ]}
+    data-zoom={zoom ? '' : undefined}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
+    decoding="async"
+  />
+  {
+    hasOverlay && (
+      <>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark/80 via-dark/20 to-transparent" aria-hidden="true" />
+        <div class:list={['absolute inset-x-0 bottom-0', overlayClass]}>
+          <slot />
+        </div>
+      </>
+    )
+  }
+</Tag>

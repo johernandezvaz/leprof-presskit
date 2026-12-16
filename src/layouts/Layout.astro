@@ -19,20 +19,20 @@ const en = translations.en;
 		<title>Le Prof - DJ & Music Producer</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..600&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet" />
-		<!-- El estado inicial del revelado solo existe con JS (§8.2). -->
+		<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..700&display=swap" rel="stylesheet" />
+		<!-- El estado inicial del revelado solo existe con JS (§7). -->
 		<script is:inline>document.documentElement.classList.add('js');</script>
 	</head>
-	<body>
+	<!-- pb-20: espacio para la barra de booking móvil (§6.16). -->
+	<body class="pb-20 md:pb-0">
 		<a
 			href="#main"
-			class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:h-12 focus:items-center focus:rounded-full focus:bg-accent focus:px-7 focus:font-sans focus:text-ui focus:text-dark"
+			class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:h-12 focus:items-center focus:rounded-full focus:bg-off-white focus:px-7 focus:text-button focus:text-dark"
 			data-key="skip"
 		>
 			{en.skip}
 		</a>
 		<slot />
-		<div class="grain" aria-hidden="true"></div>
 	</body>
 </html>
 
@@ -41,20 +41,8 @@ const en = translations.en;
 
 	applyTranslations(getInitialLanguage());
 
-	// Revelado al hacer scroll (§8.2): un solo observer, una sola vez.
-	const STAGGER_MS = 80;
-	const targets = document.querySelectorAll<HTMLElement>('[data-reveal], [data-reveal-stagger], [data-reveal-lines]');
-
-	document.querySelectorAll<HTMLElement>('[data-reveal-stagger]').forEach((group) => {
-		Array.from(group.children).forEach((child, i) => {
-			(child as HTMLElement).style.setProperty('--reveal-delay', `${i * STAGGER_MS}ms`);
-		});
-	});
-	document.querySelectorAll<HTMLElement>('[data-reveal-lines]').forEach((group) => {
-		group.querySelectorAll<HTMLElement>('[data-line]').forEach((line, i) => {
-			line.style.setProperty('--reveal-delay', `${i * STAGGER_MS}ms`);
-		});
-	});
+	// Revelado al hacer scroll (§7): fade + 8px, una vez, sin escalonados.
+	const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
 
 	if ('IntersectionObserver' in window) {
 		const observer = new IntersectionObserver(

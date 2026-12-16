@@ -1,19 +1,77 @@
 ---
-/** Footer (§7.12). */
+/** Footer (§6.17, patrón footer-region): wordmark, columnas "Navegación" y "Escuchar", © y volver arriba. */
+import Container from './ui/Container.astro';
 import IconButton from './ui/IconButton.astro';
 import { t } from '../lib/i18n';
+import { profiles } from '../data/links';
 
 const year = new Date().getFullYear();
+
+const navLinks = [
+  { href: '#statement', key: 'nav.about' },
+  { href: '#works', key: 'nav.works' },
+  { href: '#venues', key: 'nav.venues' },
+  { href: '#gallery', key: 'nav.gallery' },
+  { href: '#contact', key: 'nav.contact' },
+];
+
+// inline-flex min-h-11: objetivo táctil de 44px (§10).
+const linkClass =
+  'inline-flex min-h-11 items-center rounded text-body-sm text-off-white-muted transition-colors duration-150 hover:text-off-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-off-white focus-visible:ring-offset-2 focus-visible:ring-offset-dark';
 ---
 
-<footer class="border-t border-line px-6 py-12 md:px-10 lg:px-16">
-  <div class="mx-auto max-w-6xl">
-    <div class="flex items-center justify-between gap-6">
-      <p class="font-display text-title text-off-white">Le Prof</p>
+<footer class="border-t border-line py-16">
+  <Container>
+    <div class="flex flex-col gap-xxl md:flex-row md:justify-between">
+      <p class="text-heading-sm text-off-white">Le Prof</p>
+
+      <div class="grid grid-cols-2 gap-xxl md:gap-section">
+        <nav aria-labelledby="footer-nav-title">
+          <p id="footer-nav-title" class="text-button text-off-white" data-key="footer.navigation">
+            {t('en', 'footer.navigation')}
+          </p>
+          <ul class="mt-xs flex flex-col">
+            {
+              navLinks.map((link) => (
+                <li>
+                  <a href={link.href} class={linkClass} data-key={link.key}>
+                    {t('en', link.key)}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        {
+          profiles.length > 0 && (
+            <nav aria-labelledby="footer-listen-title">
+              <p id="footer-listen-title" class="text-button text-off-white" data-key="footer.listen">
+                {t('en', 'footer.listen')}
+              </p>
+              <ul class="mt-xs flex flex-col">
+                {profiles.map((profile) => (
+                  <li>
+                    <a href={profile.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
+                      {profile.label}
+                      <span class="sr-only">
+                        (<span data-key="works.opensNewTab">{t('en', 'works.opensNewTab')}</span>)
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="mt-12 flex items-center justify-between border-t border-line pt-6">
+      <p class="text-caption text-off-white-muted">
+        © {year} <span data-key="footer.rights">{t('en', 'footer.rights')}</span>
+      </p>
       <IconButton href="#hero" icon="arrow-up" label={t('en', 'footer.backToTop')} labelKey="footer.backToTop" />
     </div>
-    <p class="mt-8 text-eyebrow uppercase text-off-white-muted">
-      © {year} <span data-key="contact.footer">{t('en', 'contact.footer')}</span>
-    </p>
-  </div>
+  </Container>
 </footer>

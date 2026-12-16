@@ -1,0 +1,21 @@
+---
+/**
+ * Sección principal (§4.2, §4.3, §10): separación de 64px en móvil y 80px en desktop,
+ * scroll-mt-20 para las anclas y el contenedor de 1280px dentro.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'section'> & {
+  id: string;
+  /** Clases del contenedor interior. */
+  innerClass?: string;
+};
+
+const { id, class: className, innerClass, ...rest } = Astro.props;
+---
+
+<section id={id} class:list={['section-space', className]} {...rest}>
+  <div class:list={['container-page', innerClass]}>
+    <slot />
+  </div>
+</section>

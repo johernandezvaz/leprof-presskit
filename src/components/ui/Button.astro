@@ -1,40 +1,52 @@
 ---
 /**
- * Botón (§7.1). Renderiza <a> si hay href, si no <button>.
- * variant: primary (oro) | secondary (contorno) | text (+ flecha)
- * size: md (h-12) | sm (h-9, CTA de la nav)
+ * Botón (§6.1). Renderiza <a> si hay href, si no <button>. Siempre en píldora.
+ * variant:
+ *   primary   — off-white sólido: acción principal general ("Escuchar", "Ver en Spotify")
+ *   booking   — oro: SOLO "Booking" y "Enviar consulta", uno por vista
+ *   secondary — contorno off-white: complemento junto a un primario
+ *   ghost     — contorno hairline: terciarias ("Ver todo", "Copiar email")
+ * size: md (por defecto) | sm (h-9 px-4, CTA de la nav; aplica sobre cualquier variante)
  */
 import type { HTMLAttributes } from 'astro/types';
-import Icon from './icons/Icon.astro';
+
+type Variant = 'primary' | 'booking' | 'secondary' | 'ghost';
 
 type Props = (HTMLAttributes<'a'> & HTMLAttributes<'button'>) & {
-  variant?: 'primary' | 'secondary' | 'text';
+  variant?: Variant;
   size?: 'md' | 'sm';
   href?: string;
-  arrow?: boolean;
 };
 
-const { variant = 'primary', size = 'md', href, arrow = variant === 'text', class: className, ...rest } = Astro.props;
+const { variant = 'primary', size = 'md', href, class: className, ...rest } = Astro.props;
 
 const base =
-  'group inline-flex items-center justify-center gap-2 rounded-full font-sans text-ui transition-[background-color,color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-dark active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none';
+  'relative inline-flex items-center justify-center gap-2 rounded-full text-button transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-dark disabled:opacity-40 disabled:pointer-events-none';
 
-const variants = {
-  primary: 'bg-accent text-dark hover:bg-accent-light active:bg-accent-deep',
-  secondary: 'border border-line-strong text-off-white hover:border-accent hover:text-accent',
-  text: 'h-auto px-0 text-off-white-soft hover:text-accent',
+// Color y foco de cada variante. El foco del botón oro es ring-accent (§10).
+const variants: Record<Variant, string> = {
+  primary: 'bg-off-white text-dark hover:bg-off-white-soft active:bg-off-white-muted focus-visible:ring-off-white',
+  booking: 'bg-accent text-dark hover:bg-accent-light active:bg-accent-deep focus-visible:ring-accent',
+  secondary: 'border-2 border-off-white text-off-white hover:bg-off-white hover:text-dark focus-visible:ring-off-white',
+  ghost: 'border-2 border-line-strong text-off-white hover:border-off-white focus-visible:ring-off-white',
 };
 
-const sizes = {
-  md: 'h-12 px-7',
-  sm: 'h-9 px-4',
+// Tamaño md de cada variante (§6.1); sm es común a todas.
+const mdSizes: Record<Variant, string> = {
+  primary: 'h-12 px-[30px]',
+  booking: 'h-12 px-[30px]',
+  secondary: 'h-12 px-7',
+  ghost: 'h-10 px-[22px]',
 };
 
-const classes = [base, variant !== 'text' && sizes[size], variants[variant], className];
+// §10: objetivo táctil ≥ 44px. sm (36px) y ghost (40px) amplían su área de clic
+// con un pseudo-elemento invisible, sin cambiar el tamaño visual de §6.1.
+const hitArea =
+  size === 'sm' ? 'after:absolute after:inset-x-0 after:-inset-y-1' : variant === 'ghost' ? 'after:absolute after:inset-x-0 after:-inset-y-0.5' : '';
+const sizeClass = [size === 'sm' ? 'h-9 px-4' : mdSizes[variant], hitArea];
 const Tag = href ? 'a' : 'button';
 ---
 
-<Tag href={href} type={href ? undefined : 'button'} class:list={classes} {...rest}>
+<Tag href={href} type={href ? undefined : 'button'} class:list={[base, sizeClass, variants[variant], className]} {...rest}>
   <slot />
-  {arrow && <Icon name="arrow-right" size={18} class="transition-transform duration-150 group-hover:translate-x-1" />}
 </Tag>

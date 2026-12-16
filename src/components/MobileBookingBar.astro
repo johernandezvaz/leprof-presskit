@@ -1,0 +1,54 @@
+---
+/**
+ * Barra de booking móvil (§6.16): solo < 768px, elevación nivel 2 (§5.2).
+ * Aparece solo cuando el Booking del hero sale del viewport y se oculta mientras #contact
+ * está visible: nunca dos Booking en pantalla (§6.1, uno por vista).
+ */
+import Button from './ui/Button.astro';
+import { t } from '../lib/i18n';
+---
+
+<div
+  id="booking-bar"
+  class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-base border-t border-line bg-dark-lifted px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-1px_4px_rgba(0,0,0,0.5)] transition-[transform,opacity] duration-200 ease-out-soft data-[hidden]:translate-y-full data-[hidden]:opacity-0 md:hidden"
+>
+  <div class="min-w-0">
+    <p class="text-button text-off-white">Le Prof</p>
+    <p class="text-caption text-off-white-muted" data-key="bookingBar.available">{t('en', 'bookingBar.available')}</p>
+  </div>
+  <Button href="#contact" variant="booking" size="sm" class="shrink-0">
+    <span data-key="nav.booking">{t('en', 'nav.booking')}</span>
+  </Button>
+</div>
+<!-- Oculta antes del primer pintado; sin JS la barra queda visible. -->
+<script is:inline>
+  (function () {
+    var bar = document.getElementById('booking-bar');
+    bar.setAttribute('data-hidden', '');
+    bar.inert = true;
+  })();
+</script>
+
+<script>
+  const bar = document.getElementById('booking-bar')!;
+  const heroBooking = document.getElementById('hero-booking');
+  const contact = document.getElementById('contact');
+  const visible = new Map<Element, boolean>();
+
+  function update() {
+    const hide = [...visible.values()].some(Boolean);
+    bar.toggleAttribute('data-hidden', hide);
+    bar.inert = hide;
+  }
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => visible.set(entry.target, entry.isIntersecting));
+      update();
+    });
+    [heroBooking, contact].forEach((el) => el && observer.observe(el));
+  } else {
+    bar.removeAttribute('data-hidden');
+    bar.inert = false;
+  }
+</script>

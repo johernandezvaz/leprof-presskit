@@ -1,185 +1,157 @@
 ---
-/** Events (§7.8) + lightbox accesible (§7.10): sección 04. */
+/** Venues (§6.11): filtros por ciudad (PillTab), cards rounded-3xl y miniaturas 3:4. Abre el Lightbox compartido. */
+import Section from './ui/Section.astro';
 import SectionHeader from './ui/SectionHeader.astro';
-import IconButton from './ui/IconButton.astro';
-import { t } from '../lib/i18n';
+import PillTab from './ui/PillTab.astro';
+import { t, type Language } from '../lib/i18n';
 import { cld, srcset } from '../lib/cloudinary';
 import { venues } from '../data/venues';
+import { formatMonth, formatRange } from '../lib/dates';
 
-// "2026-02" → "Feb 2026" / "feb 2026" (§7.8). El HTML estático va en inglés.
-const formatMonth = (ym: string, lang = 'en') => {
-  const [y, m] = ym.split('-').map(Number);
-  return new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric' }).format(new Date(y, m - 1));
-};
+const lang: Language = 'en'; // El HTML estático va en inglés; el script traduce.
+
+// Ciudades derivadas del contenido (§9), de más a menos venues.
+const cityCounts = new Map<string, number>();
+venues.forEach((v) => cityCounts.set(v.city, (cityCounts.get(v.city) ?? 0) + 1));
+const cities = [...cityCounts.entries()].sort((a, b) => b[1] - a[1]).map(([city]) => city);
+const showFilters = cities.length > 1;
 
 const cards = venues.map((venue) => {
   const dates = [...new Set(venue.appearances.map((a) => a.date))].sort();
   return { ...venue, first: dates[0], last: dates[dates.length - 1] };
 });
+
+const place = (name: string) => t(lang, `places.${name}`);
+const caption = (venue: string, ym: string) => `${venue} — ${formatMonth(ym, lang)}`;
 ---
 
-<section id="venues" class="relative scroll-mt-24 px-6 py-24 md:px-10 md:py-32 lg:px-16 lg:py-40">
-  <div class="mx-auto max-w-6xl">
-    <SectionHeader index={4} eyebrowKey="venues.eyebrow" titleKey="venues.title" />
+<Section id="venues" aria-labelledby="venues-title">
+  <SectionHeader id="venues-title" titleKey="venues.title" />
 
-    <ul class="grid gap-6 md:grid-cols-2 md:gap-8" data-reveal-stagger>
+  {
+    showFilters && (
+      <div
+        class="mb-xl flex flex-wrap gap-2"
+        role="tablist"
+        aria-label={t(lang, 'venues.filterLabel')}
+        data-key-aria="venues.filterLabel"
+      >
+        <PillTab kind="filter" active data-city-filter="all" aria-controls="venues-panel">
+          <span data-key="venues.all">{t(lang, 'venues.all')}</span>
+        </PillTab>
+        {cities.map((city) => (
+          <PillTab kind="filter" data-city-filter={city} aria-controls="venues-panel">
+            <span data-key={`places.${city}`}>{place(city)}</span>
+          </PillTab>
+        ))}
+      </div>
+    )
+  }
+
+  <div id="venues-panel" role={showFilters ? 'tabpanel' : undefined}>
+    <ul class="grid gap-6 md:grid-cols-2">
       {
-        cards.map((venue) => (
-          <li>
-            <article class="h-full rounded-3xl border border-line bg-dark-lifted p-6 transition-colors duration-150 hover:border-line-strong hover:bg-dark-raised md:p-8">
-              <header class="mb-6 flex items-start justify-between gap-4">
-                <div>
-                  <h3 class="text-balance font-display text-title text-off-white">{venue.venue}</h3>
-                  <p class="mt-2 text-meta text-off-white-muted">
-                    {venue.city}, {venue.country}
-                  </p>
-                </div>
-                <p class="whitespace-nowrap text-meta tabular-nums text-off-white-muted">
-                  <time datetime={venue.first} data-month={venue.first}>
-                    {formatMonth(venue.first)}
+        cards.map((venue) => {
+          const single = venue.appearances.length === 1;
+          return (
+            <li data-city={venue.city}>
+              <article
+                class="h-full rounded-3xl border border-line bg-dark-lifted p-6 transition-colors duration-150 hover:border-line-strong md:p-8"
+                data-reveal
+              >
+                <h3 class="text-balance text-heading-sm text-off-white">{venue.venue}</h3>
+                <p class="mt-xxs text-body-sm tabular-nums text-off-white-muted">
+                  <span data-key={`places.${venue.city}`}>{place(venue.city)}</span>
+                  {' – '}
+                  <span data-key={`places.${venue.country}`}>{place(venue.country)}</span>
+                  {' · '}
+                  <time data-range-from={venue.first} data-range-to={venue.last}>
+                    {formatRange(venue.first, venue.last, lang)}
                   </time>
-                  {venue.last !== venue.first && (
-                    <>
-                      {' – '}
-                      <time datetime={venue.last} data-month={venue.last}>
-                        {formatMonth(venue.last)}
-                      </time>
-                    </>
-                  )}
                 </p>
-              </header>
 
-              <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
-                {venue.appearances.map((appearance) => (
-                  <button
-                    type="button"
-                    class="venue-thumb group/thumb block overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-dark-lifted"
-                    data-flyer={cld(appearance.flyer, 1600)}
-                    data-venue={venue.venue}
-                    data-month={appearance.date}
-                    aria-label={`${t('en', 'venues.openFlyer')}: ${venue.venue} — ${formatMonth(appearance.date)}`}
-                  >
-                    <img
-                      src={cld(appearance.flyer, 640)}
-                      srcset={srcset(appearance.flyer, [640, 1024])}
-                      sizes="(min-width: 768px) 160px, 45vw"
-                      alt=""
-                      class="aspect-[3/4] w-full rounded-2xl object-cover transition-transform duration-700 ease-out-expo group-hover/thumb:scale-[1.03]"
-                      data-zoom
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </button>
-                ))}
-              </div>
-            </article>
-          </li>
-        ))
+                <div class:list={['mt-6', !single && 'grid grid-cols-3 gap-3']}>
+                  {venue.appearances.map((appearance) => (
+                    <button
+                      type="button"
+                      class:list={[
+                        'venue-thumb relative block w-full overflow-hidden bg-dark-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-off-white focus-visible:ring-offset-2 focus-visible:ring-offset-dark-lifted',
+                        // §6.11: 3:4 siempre; el flyer único, completo hasta 280px.
+                        single ? 'aspect-[3/4] max-w-[280px] rounded-2xl' : 'aspect-[3/4] rounded-lg',
+                      ]}
+                      data-lightbox-group="venues"
+                      data-lightbox-src={cld(appearance.flyer, 1600)}
+                      data-lightbox-caption={caption(venue.venue, appearance.date)}
+                      data-venue={venue.venue}
+                      data-month={appearance.date}
+                      aria-label={`${t(lang, 'venues.openFlyer')}: ${caption(venue.venue, appearance.date)}`}
+                    >
+                      <img
+                        src={cld(appearance.flyer, 640)}
+                        srcset={srcset(appearance.flyer, [640, 1024])}
+                        sizes={single ? '280px' : '(min-width: 768px) 170px, 30vw'}
+                        alt=""
+                        class="absolute inset-0 size-full object-contain"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </article>
+            </li>
+          );
+        })
       }
     </ul>
   </div>
-</section>
-
-<div
-  id="venue-lightbox"
-  class="group pointer-events-none fixed inset-0 z-[70] grid place-items-center bg-dark/90 p-6 opacity-0 backdrop-blur-md transition-opacity duration-200 data-[open]:pointer-events-auto data-[open]:opacity-100"
-  role="dialog"
-  aria-modal="true"
-  aria-label={t('en', 'venues.dialog')}
-  data-key-aria="venues.dialog"
-  inert
->
-  <IconButton
-    id="venue-lightbox-close"
-    icon="close"
-    label={t('en', 'venues.close')}
-    labelKey="venues.close"
-    class="absolute right-6 top-6"
-  />
-  <figure class="flex scale-95 flex-col items-center transition-transform duration-300 ease-out-expo group-data-[open]:scale-100">
-    <img id="venue-lightbox-img" src="" alt="" class="max-h-[85svh] w-auto rounded-3xl" />
-    <figcaption id="venue-lightbox-caption" class="mt-4 text-center text-meta text-off-white-muted"></figcaption>
-  </figure>
-</div>
+</Section>
 
 <script>
   import { getCurrentLanguage, getTranslations } from '../lib/i18n';
   import type { Language } from '../lib/i18n';
-
-  const formatMonth = (ym: string, lang: Language) => {
-    const [y, m] = ym.split('-').map(Number);
-    return new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric' }).format(new Date(y, m - 1));
-  };
+  import { formatMonth, formatRange } from '../lib/dates';
 
   const thumbs = document.querySelectorAll<HTMLButtonElement>('.venue-thumb');
-  const caption = (btn: HTMLButtonElement, lang: Language) =>
-    `${btn.dataset.venue} — ${formatMonth(btn.dataset.month!, lang)}`;
 
-  // Fechas y etiquetas traducidas.
+  // Fechas, pies del lightbox y aria-labels traducidos.
   function localize(lang: Language) {
     const t = getTranslations(lang);
-    document.querySelectorAll<HTMLTimeElement>('#venues time[data-month]').forEach((el) => {
-      el.textContent = formatMonth(el.dataset.month!, lang);
+    document.querySelectorAll<HTMLTimeElement>('#venues time[data-range-from]').forEach((el) => {
+      el.textContent = formatRange(el.dataset.rangeFrom!, el.dataset.rangeTo!, lang);
     });
-    thumbs.forEach((btn) => btn.setAttribute('aria-label', `${t.venues.openFlyer}: ${caption(btn, lang)}`));
+    thumbs.forEach((btn) => {
+      const text = `${btn.dataset.venue} — ${formatMonth(btn.dataset.month!, lang)}`;
+      btn.dataset.lightboxCaption = text;
+      btn.setAttribute('aria-label', `${t.venues.openFlyer}: ${text}`);
+    });
   }
   window.addEventListener('languagechange', ((e: CustomEvent) => localize(e.detail.language)) as EventListener);
   localize(getCurrentLanguage());
 
-  // Lightbox (§7.10): focus trap, foco inicial en cerrar, retorno de foco, scroll lock, Escape, clic fuera.
-  const lightbox = document.getElementById('venue-lightbox')!;
-  const lbImg = document.getElementById('venue-lightbox-img') as HTMLImageElement;
-  const lbCaption = document.getElementById('venue-lightbox-caption')!;
-  const lbClose = document.getElementById('venue-lightbox-close') as HTMLButtonElement;
-  let trigger: HTMLButtonElement | null = null;
-
-  const isOpen = () => lightbox.hasAttribute('data-open');
-
-  function open(btn: HTMLButtonElement) {
-    trigger = btn;
-    const text = caption(btn, getCurrentLanguage());
-    lbImg.src = btn.dataset.flyer!;
-    lbImg.alt = text;
-    lbCaption.textContent = text;
-    lightbox.setAttribute('data-open', '');
-    lightbox.inert = false;
-    document.body.classList.add('overflow-hidden');
-    lbClose.focus();
+  // Filtros por ciudad: aria-selected marca el activo; las cards que no coinciden se ocultan.
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-city-filter]');
+  const items = document.querySelectorAll<HTMLElement>('#venues li[data-city]');
+  function select(btn: HTMLButtonElement) {
+    const city = btn.dataset.cityFilter!;
+    filters.forEach((f) => {
+      f.setAttribute('aria-selected', String(f === btn));
+      f.tabIndex = f === btn ? 0 : -1;
+    });
+    items.forEach((item) => {
+      item.hidden = city !== 'all' && item.dataset.city !== city;
+    });
   }
-
-  function close() {
-    lightbox.removeAttribute('data-open');
-    lightbox.inert = true;
-    document.body.classList.remove('overflow-hidden');
-    trigger?.focus();
-    trigger = null;
-  }
-
-  thumbs.forEach((btn) => btn.addEventListener('click', () => open(btn)));
-  lbClose.addEventListener('click', close);
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) close();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (!isOpen()) return;
-    if (e.key === 'Escape') {
+  filters.forEach((btn, i) => {
+    btn.addEventListener('click', () => select(btn));
+    // Flechas / Inicio / Fin mueven y activan el filtro (patrón tabs de WAI-ARIA).
+    btn.addEventListener('keydown', (e) => {
+      const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: filters.length - 1 };
+      if (!(e.key in keys)) return;
       e.preventDefault();
-      close();
-    } else if (e.key === 'Tab') {
-      // Único elemento focusable dentro del diálogo: el botón de cerrar.
-      const focusables = lightbox.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])');
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      } else if (!lightbox.contains(document.activeElement)) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
+      const next = filters[(keys[e.key] + filters.length) % filters.length];
+      select(next);
+      next.focus();
+    });
   });
 </script>

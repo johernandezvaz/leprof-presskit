@@ -2,72 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
-/* DESIGN.md v2 — estilos globales: foco (§11), grano (§5.3), revelado (§8.2), reduced-motion (§8.2). */
+/* DESIGN.md v3 — estilos globales: escala responsive (§3.4), foco (§10), layout (§4.2–4.3),
+   revelado y reduced-motion (§7). */
 
 @layer base {
+  /* §3.4 — text-hero, text-display y text-heading-lg leen estas variables. */
+  :root {
+    --text-hero: 44px;
+    --text-display: 32px;
+    --text-heading-lg: 28px;
+  }
+
+  @screen md {
+    :root {
+      --text-hero: 56px;
+      --text-display: 40px;
+      --text-heading-lg: 32px;
+    }
+  }
+
+  @screen lg {
+    :root {
+      --text-hero: 64px;
+      --text-display: 48px;
+      --text-heading-lg: 36px;
+    }
+  }
+
   body {
     @apply bg-dark font-sans text-body text-off-white antialiased;
   }
 
-  /* Foco visible por defecto en todo lo interactivo (§11). Los componentes pueden afinarlo. */
+  /* Foco visible por defecto en todo lo interactivo (§10). El botón booking usa ring-accent. */
   :focus-visible {
-    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-dark;
+    @apply outline-none ring-2 ring-off-white ring-offset-2 ring-offset-dark;
   }
 
   ::selection {
-    @apply bg-accent text-dark;
+    @apply bg-off-white text-dark;
   }
 }
 
 @layer components {
-  /* Grano (§5.3): capa fija con ruido feTurbulence. */
-  .grain {
-    @apply pointer-events-none fixed inset-0 z-[60];
-    opacity: 0.035;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* §4.3 — contenedor único para nav, secciones y footer. */
+  .container-page {
+    @apply mx-auto w-full max-w-[1280px] px-6 md:px-8 lg:px-12;
   }
 
-  /* Revelado al hacer scroll (§8.2). El estado inicial solo aplica con JS (html.js). */
-  html.js [data-reveal],
-  html.js [data-reveal-stagger] > * {
-    @apply translate-y-6 opacity-0 transition-[opacity,transform] duration-700 ease-out-expo;
-    transition-delay: var(--reveal-delay, 0ms);
+  /* §4.2 — separación entre secciones principales: 64px móvil, 80px desktop.
+     La última sección de <main> también la lleva abajo, antes del footer. */
+  .section-space {
+    @apply scroll-mt-20 pt-section lg:pt-section-lg;
   }
 
-  html.js [data-reveal].is-visible,
-  html.js [data-reveal-stagger].is-visible > * {
+  .section-space:last-child {
+    @apply pb-section lg:pb-section-lg;
+  }
+
+  /* §7 — revelado: fade + 8px en 400ms, una vez. El estado inicial solo aplica con JS (html.js). */
+  html.js [data-reveal] {
+    @apply translate-y-2 opacity-0 transition-[opacity,transform] duration-[400ms] ease-out-soft;
+  }
+
+  html.js [data-reveal].is-visible {
     @apply translate-y-0 opacity-100;
-  }
-
-  /* h1 por líneas: cada línea sube desde translate-y-full dentro de un overflow-hidden. */
-  html.js [data-reveal-lines] [data-line] {
-    @apply block translate-y-full transition-transform duration-700 ease-out-expo;
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-
-  html.js [data-reveal-lines].is-visible [data-line] {
-    @apply translate-y-0;
   }
 }
 
-/* Sin movimiento: sin revelado, sin rotación de surcos y sin zoom (§8.2). */
+/* §7 — sin revelado ni zoom con reduced-motion. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
 
-  html.js [data-reveal],
-  html.js [data-reveal-stagger] > *,
-  html.js [data-reveal-lines] [data-line] {
+  html.js [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
 
-  [data-zoom],
-  [data-spin] {
+  [data-zoom] {
     transform: none !important;
-    animation: none !important;
+    transition: none !important;
   }
 }

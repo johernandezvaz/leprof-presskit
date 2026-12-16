@@ -1,3 +1,4 @@
+/** Una appearance = una noche (una fecha) en ese venue, con su flyer. */
 export interface Appearance {
   date: string; // YYYY-MM
   flyer: string;
@@ -33,3 +34,11 @@ export const venues: Venue[] = [
   { venue: "Ambar", city: "Chihuahua", country: "Mexico",
     appearances: [{ date: "2025-06", flyer: "https://res.cloudinary.com/dflhguvio/image/upload/v1770924474/WhatsApp_Image_2026-02-12_at_1.27.33_PM_sznsub.jpg" }] }
 ];
+
+/* Datos derivados (§6.8, §9): se calculan del contenido, nunca a mano. */
+
+/** Número de venues distintos. */
+export const venueCount = venues.length;
+
+/** Número de fechas (shows): cada appearance es una noche distinta. */
+export const showCount = venues.reduce((sum, v) => sum + v.appearances.length, 0);

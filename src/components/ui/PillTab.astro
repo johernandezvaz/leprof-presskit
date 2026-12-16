@@ -1,0 +1,48 @@
+---
+/**
+ * Tab en píldora (§6.2). Nav desktop y filtros de Venues.
+ * kind="nav":    <a>, estado activo con aria-current="true" (lo actualiza el IntersectionObserver).
+ * kind="filter": <button role="tab">, estado activo con aria-selected="true".
+ * El estilo activo cuelga del atributo ARIA, así el JS solo cambia el atributo.
+ * Los filtros usan tabindex itinerante: solo el seleccionado entra en el orden de tabulación
+ * y las flechas mueven la selección (patrón tabs de WAI-ARIA).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = (HTMLAttributes<'a'> & HTMLAttributes<'button'>) & {
+  kind?: 'nav' | 'filter';
+  href?: string;
+  active?: boolean;
+};
+
+const { kind = 'nav', href, active = false, class: className, ...rest } = Astro.props;
+
+const classes = [
+  // after: amplía el área de clic a 44px (§10) sin cambiar el alto visual de 36px.
+  'relative inline-flex h-9 items-center justify-center rounded-full border border-line-strong bg-dark px-4 text-button text-off-white-soft transition-colors duration-150 hover:text-off-white',
+  'after:absolute after:inset-x-0 after:-inset-y-1',
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-off-white focus-visible:ring-offset-2 focus-visible:ring-offset-dark',
+  'aria-[current=true]:border-transparent aria-[current=true]:bg-off-white aria-[current=true]:text-dark',
+  'aria-selected:border-transparent aria-selected:bg-off-white aria-selected:text-dark',
+  className,
+];
+---
+
+{
+  kind === 'nav' ? (
+    <a href={href} aria-current={active ? 'true' : undefined} class:list={classes} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active ? 'true' : 'false'}
+      tabindex={active ? 0 : -1}
+      class:list={classes}
+      {...rest}
+    >
+      <slot />
+    </button>
+  )
+}

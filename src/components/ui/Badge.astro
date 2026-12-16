@@ -1,0 +1,24 @@
+---
+/**
+ * Badge (§6.3). Sustituye a Chip.
+ * neutral — plataforma (Spotify, Audius, Mixcloud) y tipo (Release, Remix, Mix)
+ * outline — ciudad, año
+ * gold    — SOLO "Próxima fecha" cuando existe un evento futuro
+ */
+interface Props {
+  variant?: 'neutral' | 'outline' | 'gold';
+  class?: string;
+}
+
+const { variant = 'neutral', class: className } = Astro.props;
+
+const variants = {
+  neutral: 'bg-dark-raised text-off-white-soft',
+  outline: 'border border-line-strong text-off-white-soft',
+  gold: 'bg-accent text-dark',
+};
+---
+
+<span class:list={['inline-flex items-center rounded-full px-[10px] py-1 text-caption-bold', variants[variant], className]}>
+  <slot />
+</span>

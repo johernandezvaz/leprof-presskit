@@ -1,8 +1,8 @@
 ---
 /**
- * Botón de icono (§7.1): círculo de 48px, icono de 20px, aria-label obligatorio.
+ * Botón de icono (§6.1): círculo de 44px sobre dark-raised, icono de 20px, aria-label obligatorio.
+ * Uso: flechas y cerrar del lightbox, volver arriba, redes, menú móvil.
  * Pasa `labelKey` para que el aria-label se traduzca (data-key-aria).
- * variant: outline (por defecto) | gold (satélite, §6.2)
  */
 import type { HTMLAttributes } from 'astro/types';
 import Icon, { type IconName } from './icons/Icon.astro';
@@ -12,19 +12,13 @@ type Props = (HTMLAttributes<'a'> & HTMLAttributes<'button'>) & {
   label: string;
   labelKey?: string;
   href?: string;
-  variant?: 'outline' | 'gold';
-  iconSize?: 18 | 20 | 24;
+  iconSize?: 16 | 18 | 20 | 24;
 };
 
-const { icon, label, labelKey, href, variant = 'outline', iconSize = 20, class: className, ...rest } = Astro.props;
+const { icon, label, labelKey, href, iconSize = 20, class: className, ...rest } = Astro.props;
 
-const base =
-  'inline-grid shrink-0 place-items-center rounded-full transition-[background-color,color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-dark active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none';
-
-const variants = {
-  outline: 'size-12 border border-line-strong text-off-white hover:bg-accent hover:text-dark hover:border-accent',
-  gold: 'size-14 bg-accent text-dark hover:bg-accent-light hover:scale-105 active:bg-accent-deep',
-};
+const classes =
+  'inline-grid size-11 shrink-0 place-items-center rounded-full bg-dark-raised text-off-white transition-colors duration-150 hover:bg-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-off-white focus-visible:ring-offset-2 focus-visible:ring-offset-dark disabled:opacity-40 disabled:pointer-events-none';
 
 const Tag = href ? 'a' : 'button';
 ---
@@ -34,7 +28,7 @@ const Tag = href ? 'a' : 'button';
   type={href ? undefined : 'button'}
   aria-label={label}
   data-key-aria={labelKey}
-  class:list={[base, variants[variant], className]}
+  class:list={[classes, className]}
   {...rest}
 >
   <Icon name={icon} size={iconSize} />
